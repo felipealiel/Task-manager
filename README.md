@@ -42,9 +42,6 @@ O projeto foi desenvolvido utilizando as seguintes tecnologias:
 
 ---
 
-
-# TaskManager – Sistema de Gerenciamento de Tarefas
-
 ## 📌 Sobre o projeto
 
 O **TaskManager** é uma aplicação web desenvolvida com o objetivo de facilitar a organização, o gerenciamento e o acompanhamento de tarefas do dia a dia.

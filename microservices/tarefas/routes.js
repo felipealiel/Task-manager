@@ -1,10 +1,43 @@
+
 const express = require("express");
 const router = express.Router();
 const db = require("../../db");
 
-// Valores permitidos pelo banco de dados
+const {
+    formatarData,
+    prazoVencido,
+    prazoHoje
+} = require("../../utils/date");
+
 const prioridadesValidas = ["baixa", "media", "alta"];
 const statusValidos = ["pendente", "andamento", "concluida"];
+
+function converterDataParaISO(data) {
+    if (!data) {
+        return null;
+    }
+
+    if (data instanceof Date && !isNaN(data.getTime())) {
+        const ano = data.getFullYear();
+        const mes = String(data.getMonth() + 1).padStart(2, "0");
+        const dia = String(data.getDate()).padStart(2, "0");
+
+        return `${ano}-${mes}-${dia}`;
+    }
+
+    return String(data).substring(0, 10);
+}
+
+function adicionarInformacoesPrazo(tarefa) {
+    const data = converterDataParaISO(tarefa.data_prazo);
+
+    return {
+        ...tarefa,
+        dataFormatada: formatarData(data),
+        estaVencida: prazoVencido(data),
+        venceHoje: prazoHoje(data)
+    };
+}
 
 // LISTAR TAREFAS
 // GET /api/tarefas
@@ -25,7 +58,7 @@ router.get("/", async (req, res) => {
             [busca, prioridade]
         );
 
-        res.json(resultado.rows);
+        res.json(resultado.rows.map(adicionarInformacoesPrazo));
 
     } catch (erro) {
         console.error("Erro ao listar tarefas:", erro.message);
@@ -82,7 +115,9 @@ router.post("/", async (req, res) => {
             ]
         );
 
-        res.status(201).json(resultado.rows[0]);
+        res.status(201).json(
+            adicionarInformacoesPrazo(resultado.rows[0])
+        );
 
     } catch (erro) {
         console.error("Erro ao cadastrar tarefa:", erro.message);
@@ -155,7 +190,9 @@ router.put("/:id", async (req, res) => {
             });
         }
 
-        res.json(resultado.rows[0]);
+        res.json(
+            adicionarInformacoesPrazo(resultado.rows[0])
+        );
 
     } catch (erro) {
         console.error("Erro ao editar tarefa:", erro.message);

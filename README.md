@@ -40,7 +40,6 @@ O projeto foi desenvolvido utilizando as seguintes tecnologias:
 | PostgreSQL | Armazenamento e gerenciamento dos dados das tarefas. |
 | Node-Postgres (pg) | Comunicação entre o servidor e o banco de dados. |
 
----
 
 ## 📌 Sobre o projeto
 
